@@ -2,27 +2,84 @@
   <img src="docs/assets/banner.svg" alt="foo-true-random — hardware-random playlists for foobar2000 v2" width="100%">
 </p>
 
+<h1 align="center">Shuffle by the hardware. Keep every track in play.</h1>
+
 <p align="center">
-  <a href="https://github.com/Echolivity/foo-true-random/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Echolivity/foo-true-random/build.yml?branch=main&label=build%20%26%20tests&style=flat-square"></a>
+  A foobar2000 v2 component that builds unbiased random playlists using your CPU's hardware RNG when available — with Windows' cryptographic system RNG as the compatibility path for older CPUs.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Echolivity/foo-true-random/releases/latest/download/foo-true-random.fb2k-component"><strong>⬇ Download the latest component</strong></a>
+  &nbsp;·&nbsp; <a href="#install">Install</a>
+  &nbsp;·&nbsp; <a href="#how-the-shuffle-is-built">How it works</a>
+  &nbsp;·&nbsp; <a href="#faq">FAQ</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Echolivity/foo-true-random/actions/workflows/build.yml"><img alt="Build and tests" src="https://img.shields.io/github/actions/workflow/status/Echolivity/foo-true-random/build.yml?branch=main&label=build%20%26%20tests&style=flat-square"></a>
   <a href="https://github.com/Echolivity/foo-true-random/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Echolivity/foo-true-random?style=flat-square&color=F5B841"></a>
   <img alt="foobar2000 v2 x64" src="https://img.shields.io/badge/foobar2000-v2%20x64-4FD1C5?style=flat-square">
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-9F7AEA?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-63B3ED?style=flat-square"></a>
 </p>
 
-<p align="center">
-  <b>Shuffle your music with randomness straight from your CPU's hardware RNG,<br>
-  using a mathematically unbiased algorithm. No software PRNG.<br>
-  Older CPUs without a hardware RNG use the Windows system generator instead.</b>
-</p>
+---
 
-<p align="center">
-  <a href="https://github.com/Echolivity/foo-true-random/releases/latest/download/foo-true-random.fb2k-component"><b>⬇ Download the latest .fb2k-component</b></a>
-  &nbsp;·&nbsp; <a href="#-install">Install</a>
-  &nbsp;·&nbsp; <a href="#-how-it-works">How it works</a>
-  &nbsp;·&nbsp; <a href="#-faq">FAQ</a>
-  &nbsp;·&nbsp; <a href="docs/DESIGN.md">Design docs</a>
-</p>
+<table>
+<tr>
+<td align="center" width="25%">
+
+**Library**
+
+Shuffle every indexed track
+
+</td>
+<td align="center" width="25%">
+
+**Playlist**
+
+Reorder in place · Ctrl+Z
+
+</td>
+<td align="center" width="25%">
+
+**Selection**
+
+Shuffle selected tracks only
+
+</td>
+<td align="center" width="25%">
+
+**Status**
+
+See the active RNG source
+
+</td>
+</tr>
+</table>
+
+## Hardware-first randomness. Unbiased playlist order.
+
+The component checks what the CPU actually supports and selects its random source at runtime:
+
+- **RDSEED** is preferred when available.
+- **RDRAND** is used when RDSEED is unavailable.
+- **Windows `BCryptGenRandom`** supports older CPUs that have neither instruction.
+
+Random values are converted into bounded choices using rejection sampling, then Fisher–Yates creates the playlist permutation. That avoids modulo bias: every possible ordering has equal probability, assuming the selected random source supplies suitable random values.
+
+If a supported hardware instruction fails, the operation is refused rather than silently switching to a different source. The Windows generator is the compatibility path only when neither hardware instruction exists.
+
+> This component does not access raw physical noise or certify the CPU's entropy source. It focuses on correct source selection, unbiased range reduction and playlist handling.
+
+## Built for actual listening
+
+- Create a new playlist from the entire foobar2000 Media Library.
+- Shuffle the current playlist in place, with foobar2000 undo available through **Ctrl+Z**.
+- Create a separate playlist from selected tracks without changing the source playlist.
+- Inspect CPU capabilities and the random source currently in use.
+
+No recommendations, play-history weighting, smart ordering or extra settings. Just playlist shuffling.
 
 ---
 
